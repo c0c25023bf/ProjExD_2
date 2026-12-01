@@ -1,4 +1,4 @@
-import os #issues対応しました。
+import os  # issues対応しました。
 import sys
 import pygame as pg
 import random
@@ -42,44 +42,69 @@ def gameover(screen: pg.Surface) -> None:  # 演習1 Game Over画面作成
     kk_rct = kk_cry_img.get_rect()
     kk_rct.center = WIDTH / 2 - 200, HEIGHT / 2
     black_img.blit(kk_cry_img, kk_rct)
-    kk_rct.center = WIDTH/2 +200, HEIGHT/2
-    black_img.blit(kk_cry_img,kk_rct)
+    kk_rct.center = WIDTH / 2 + 200, HEIGHT / 2
+    black_img.blit(kk_cry_img, kk_rct)
     screen.blit(black_img, [0, 0])  # 1.黒い描画
     screen.blit(txt, txt_rct)  # 2.GameOverの表示
 
     pg.display.update()
     time.sleep(5)  # 5秒間表示
 
-def init_bb_imgs()-> tuple[list[pg.Surface],list[int]]:
+
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     引数：ない
     戻り値：タプル（bb_imgs,bb_accs）
     """
     bb_imgs = []
-    bb_accs = [a for a in range(1,11)]
-    for r in range(1,11):
-        bb_img=pg.Surface((20*r,20*r))
-        pg.draw.circle(bb_img,(255,0,0),(10*r,10*r),10*r)
+    bb_accs = [a for a in range(1, 11)]
+    for r in range(1, 11):
+        bb_img = pg.Surface((20 * r, 20 * r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
         bb_imgs.append(bb_img)
-        bb_img.set_colorkey((0,0,0))
+        bb_img.set_colorkey((0, 0, 0))
 
-    return bb_imgs,bb_accs
+    return bb_imgs, bb_accs
 
-def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
-    kk_img = pg.image.load("fig/3.png")            # 左向き
+
+def get_kk_imgs() -> (
+    dict[tuple[int, int], pg.Surface]
+):  # 演習3　飛ぶ方向に従ってこうかとん画像を切り替える
+    kk_img = pg.image.load("fig/3.png")  # 左向き
     kk_flip = pg.transform.flip(kk_img, True, False)  # 右向き
     kk_dict = {
-        (0, 0):   pg.transform.rotozoom(kk_img, 0, 0.9),
-        (-5, 0):  pg.transform.rotozoom(kk_img, 0, 0.9),     # 左
-        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),   # 左上
-        (-5, +5): pg.transform.rotozoom(kk_img, 45, 0.9),    # 左下
-        (+5, 0):  pg.transform.rotozoom(kk_flip, 0, 0.9),    # 右
-        (+5, -5): pg.transform.rotozoom(kk_flip, 45, 0.9),   # 右上
+        (0, 0): pg.transform.rotozoom(kk_img, 0, 0.9),
+        (-5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),  # 左
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),  # 左上
+        (-5, +5): pg.transform.rotozoom(kk_img, 45, 0.9),  # 左下
+        (+5, 0): pg.transform.rotozoom(kk_flip, 0, 0.9),  # 右
+        (+5, -5): pg.transform.rotozoom(kk_flip, 45, 0.9),  # 右上
         (+5, +5): pg.transform.rotozoom(kk_flip, -45, 0.9),  # 右下
-        (0, -5):  pg.transform.rotozoom(kk_flip, 90, 0.9),   # 上
-        (0, +5):  pg.transform.rotozoom(kk_flip, -90, 0.9),  # 下
+        (0, -5): pg.transform.rotozoom(kk_flip, 90, 0.9),  # 上
+        (0, +5): pg.transform.rotozoom(kk_flip, -90, 0.9),  # 下
     }
     return kk_dict
+
+def calc_orientation(
+    org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]
+) -> tuple[float, float]:  # 演習4
+    """
+    引数：org(爆弾Rect),dst(こうかとんRect),current_xy(今の移動方向)
+    戻り値：orgからdstへ向かう,ノルム√50の方向ベクトル
+    ただし、距離が300未満ならそのままcurrent_xyをそのまま返す
+    """
+    # ① 差ベクトル（爆弾 → こうかとん）
+    x_diff = dst.centerx - org.centerx
+    y_diff = dst.centery - org.centery
+    # ② 差ベクトルのノルム（長さ）
+    norm = (x_diff**2 + y_diff**2) ** 0.5
+    # ③ 近すぎるときは、前の方向のまま進む（慣性）
+    if norm < 300:
+        return current_xy
+    # ④ ノルムが√50になるように正規化する
+    vx = x_diff / norm * 50**0.5
+    vy = y_diff / norm * 50**0.5
+    return vx, vy
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -99,7 +124,7 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
 
-    bb_imgs,bb_accs = init_bb_imgs() #演習2の関数呼び出し
+    bb_imgs, bb_accs = init_bb_imgs()  # 演習2の関数呼び出し
     kk_imgs = get_kk_imgs()
     while True:
         for event in pg.event.get():
@@ -122,13 +147,13 @@ def main():
         #     sum_mv[0] -= 5
         # if key_lst[pg.K_RIGHT]:
         #     sum_mv[0] += 5
-
-        avx = vx*bb_accs[min(tmr//500,9)]
-        avy = vy*bb_accs[min(tmr//500,9)]
-        bb_img = bb_imgs[min(tmr//500,9)]
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))  # 演習4 追従
+        avx = vx * bb_accs[min(tmr // 500, 9)]
+        avy = vy * bb_accs[min(tmr // 500, 9)]
+        bb_img = bb_imgs[min(tmr // 500, 9)]
         bb_rct.width = bb_img.get_rect().width
         bb_rct.height = bb_img.get_rect().height
-        
+
         sum_move = [0, 0]
         for key, mv in DELTA.items():  # 練習1　DELTAの定義を使って移動
             if key_lst[key]:
@@ -146,6 +171,7 @@ def main():
         if not tate:
             vy *= -1
         screen.blit(bb_img, bb_rct)  # 練習2 表示
+        draw_time(screen, tmr)  # 演習5 生存時間の表示
         pg.display.update()
         tmr += 1
         clock.tick(50)
