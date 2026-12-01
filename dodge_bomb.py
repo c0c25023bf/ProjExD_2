@@ -66,6 +66,16 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
 
     return bb_imgs, bb_accs
 
+def draw_time(screen: pg.Surface, tmr: int) -> None:  # 演習5 追加機能1
+    """
+    引数：screen（画面Surface）、tmr（経過フレーム数）
+    戻り値：なし
+    画面左上に生存時間（秒）を表示する
+    """
+    sec = tmr / 50  # 50fpsなのでフレーム数を秒に変換
+    fonto = pg.font.Font(None, 50)
+    txt = fonto.render(f"Time: {sec:.1f}", True, (0, 0, 0))
+    screen.blit(txt, [10, 10])
 
 def get_kk_imgs() -> (
     dict[tuple[int, int], pg.Surface]
@@ -105,6 +115,8 @@ def calc_orientation(
     vx = x_diff / norm * 50**0.5
     vy = y_diff / norm * 50**0.5
     return vx, vy
+
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
