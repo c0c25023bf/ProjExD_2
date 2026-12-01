@@ -44,12 +44,27 @@ def gameover(screen: pg.Surface) -> None:  # 演習1 Game Over画面作成
     black_img.blit(kk_cry_img, kk_rct)
     kk_rct.center = WIDTH/2 +200, HEIGHT/2
     black_img.blit(kk_cry_img,kk_rct)
-
     screen.blit(black_img, [0, 0])  # 1.黒い描画
     screen.blit(txt, txt_rct)  # 2.GameOverの表示
 
     pg.display.update()
     time.sleep(5)  # 5秒間表示
+
+def init_bb_imgs()-> tuple[list[pg.Surface],list[int]]:
+    """
+    引数：ない
+    戻り値：タプル（bb_imgs,bb_accs）
+    """
+    bb_imgs = []
+    bb_accs = [a for a in range(1,11)]
+    for r in range(1,11):
+        bb_img=pg.Surface((20*r,20*r))
+        pg.draw.circle(bb_img,(255,0,0),(10*r,10*r),10*r)
+        bb_imgs.append(bb_img)
+        bb_img.set_colorkey((0,0,0))
+
+    return bb_imgs,bb_accs
+
 
 
 def main():
@@ -69,6 +84,8 @@ def main():
     vy = +5  # 練習2 爆弾の速度y
     clock = pg.time.Clock()
     tmr = 0
+
+    bb_imgs,bb_accs = init_bb_imgs() #演習2の関数呼び出し
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -91,6 +108,12 @@ def main():
         # if key_lst[pg.K_RIGHT]:
         #     sum_mv[0] += 5
 
+        avx = vx*bb_accs[min(tmr//500,9)]
+        avy = vy*bb_accs[min(tmr//500,9)]
+        bb_img = bb_imgs[min(tmr//500,9)]
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+        
         sum_move = [0, 0]
         for key, mv in DELTA.items():  # 練習1　DELTAの定義を使って移動
             if key_lst[key]:
@@ -100,7 +123,7 @@ def main():
         if check_bound(kk_rct) != (True, True):  # 練習3 位置を戻す
             kk_rct.move_ip(-sum_move[0], -sum_move[1])
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy)  # 練習2　移動
+        bb_rct.move_ip(avx, avy)  # 練習2　移動
         yoko, tate = check_bound(bb_rct)  # 練習3　爆弾の折り返し
         if not yoko:
             vx *= -1
