@@ -65,7 +65,21 @@ def init_bb_imgs()-> tuple[list[pg.Surface],list[int]]:
 
     return bb_imgs,bb_accs
 
-
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    kk_img = pg.image.load("fig/3.png")            # 左向き
+    kk_flip = pg.transform.flip(kk_img, True, False)  # 右向き
+    kk_dict = {
+        (0, 0):   pg.transform.rotozoom(kk_img, 0, 0.9),
+        (-5, 0):  pg.transform.rotozoom(kk_img, 0, 0.9),     # 左
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),   # 左上
+        (-5, +5): pg.transform.rotozoom(kk_img, 45, 0.9),    # 左下
+        (+5, 0):  pg.transform.rotozoom(kk_flip, 0, 0.9),    # 右
+        (+5, -5): pg.transform.rotozoom(kk_flip, 45, 0.9),   # 右上
+        (+5, +5): pg.transform.rotozoom(kk_flip, -45, 0.9),  # 右下
+        (0, -5):  pg.transform.rotozoom(kk_flip, 90, 0.9),   # 上
+        (0, +5):  pg.transform.rotozoom(kk_flip, -90, 0.9),  # 下
+    }
+    return kk_dict
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -86,6 +100,7 @@ def main():
     tmr = 0
 
     bb_imgs,bb_accs = init_bb_imgs() #演習2の関数呼び出し
+    kk_imgs = get_kk_imgs()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -120,6 +135,7 @@ def main():
                 sum_move[0] += mv[0]
                 sum_move[1] += mv[1]
         kk_rct.move_ip(sum_move)
+        kk_img = kk_imgs[tuple(sum_move)]
         if check_bound(kk_rct) != (True, True):  # 練習3 位置を戻す
             kk_rct.move_ip(-sum_move[0], -sum_move[1])
         screen.blit(kk_img, kk_rct)
