@@ -13,6 +13,20 @@ DELTA = {  # 練習1　DELTAの定義
 }
 
 
+def check_bound(rct: pg.Rect) -> tuple[bool, bool]:  # 練習3　はみ出し判定
+    """
+    引数：こうかとんRect or 爆弾Rect
+    戻り値：タプル（横方向判定、縦方向判定）
+    画面内ならTrue,画面外ならFalse
+    """
+    yoko, tate = True, True
+    if rct.left < 0 or WIDTH < rct.right:
+        yoko = False
+    if rct.top < 0 or HEIGHT < rct.bottom:
+        tate = False
+    return yoko, tate
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -54,8 +68,15 @@ def main():
                 sum_move[0] += mv[0]
                 sum_move[1] += mv[1]
         kk_rct.move_ip(sum_move)
+        if check_bound(kk_rct) != (True, True):  # 練習3 位置を戻す
+            kk_rct.move_ip(-sum_move[0], -sum_move[1])
         screen.blit(kk_img, kk_rct)
         bb_rct.move_ip(vx, vy)  # 練習2　移動
+        yoko, tate = check_bound(bb_rct) #練習3　爆弾の折り返し
+        if not yoko:
+            vx *= -1
+        if not tate:
+            vy *= -1
         screen.blit(bb_img, bb_rct)  # 練習2 表示
         pg.display.update()
         tmr += 1
