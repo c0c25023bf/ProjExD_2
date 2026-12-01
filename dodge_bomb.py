@@ -2,6 +2,7 @@ import os
 import sys
 import pygame as pg
 import random
+import time
 
 WIDTH, HEIGHT = 1100, 650
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +28,30 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:  # 練習3　はみ出し判
     return yoko, tate
 
 
+def gameover(screen: pg.Surface) -> None:  # 演習1 Game Over画面作成
+    black_img = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(black_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
+    black_img.set_alpha(200)  # 透明度
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect()
+    txt_rct.center = int(WIDTH / 2), int(HEIGHT / 2)
+    black_img.blit(txt, txt_rct)
+
+    kk_cry_img = pg.image.load("fig/8.png")
+    kk_rct = kk_cry_img.get_rect()
+    kk_rct.center = WIDTH / 2 - 200, HEIGHT / 2
+    black_img.blit(kk_cry_img, kk_rct)
+    kk_rct.center = WIDTH/2 +200, HEIGHT/2
+    black_img.blit(kk_cry_img,kk_rct)
+
+    screen.blit(black_img, [0, 0])  # 1.黒い描画
+    screen.blit(txt, txt_rct)  # 2.GameOverの表示
+
+    pg.display.update()
+    time.sleep(5)  # 5秒間表示
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -48,8 +73,9 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
-        if kk_rct.colliderect(bb_rct): #練習4　こうかとん&爆弾の衝突
+        if kk_rct.colliderect(bb_rct):  # 練習4　こうかとん&爆弾の衝突
             print("ゲームオーバー")
+            gameover(screen)
             return
         screen.blit(bg_img, [0, 0])
         key_lst = pg.key.get_pressed()
@@ -75,7 +101,7 @@ def main():
             kk_rct.move_ip(-sum_move[0], -sum_move[1])
         screen.blit(kk_img, kk_rct)
         bb_rct.move_ip(vx, vy)  # 練習2　移動
-        yoko, tate = check_bound(bb_rct) #練習3　爆弾の折り返し
+        yoko, tate = check_bound(bb_rct)  # 練習3　爆弾の折り返し
         if not yoko:
             vx *= -1
         if not tate:
