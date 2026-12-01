@@ -1,4 +1,4 @@
-import os
+import os #issues対応しました。
 import sys
 import pygame as pg
 import random
